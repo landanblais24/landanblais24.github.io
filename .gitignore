@@ -1,0 +1,6 @@
+.claude/
+node_modules/
+.godot/
+__pycache__/
+*.log
+.env*

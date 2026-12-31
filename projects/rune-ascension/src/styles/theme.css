@@ -1,0 +1,38 @@
+:root {
+  /* Surfaces */
+  --bg: #07060f;
+  --bg-2: #0d0b1c;
+  --panel: rgba(18, 15, 36, 0.86);
+  --panel-solid: #120f24;
+  --panel-raised: rgba(30, 25, 58, 0.9);
+  --line: rgba(148, 139, 214, 0.16);
+
+  /* Text */
+  --text: #f4f1ff;
+  --text-2: #b9b3da;
+  --text-3: #7d77a3;
+
+  /* Currencies */
+  --cash: #4ade80;
+  --gem: #38bdf8;
+  --shard: #f472b6;
+  --rebirth: #fb923c;
+  --prestige: #facc15;
+  --ultra: #f43f5e;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --nav-width: 236px;
+
+  /* Type */
+  --font-display: 'Fredoka Variable', 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Fredoka Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Defaults overridden per element */
+  --accent: #7dd3fc;
+  --accent-2: #c084fc;
+
+  color-scheme: dark;
+}

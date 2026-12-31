@@ -1,0 +1,391 @@
+/* ================= Phase 7: nav badges, Achievements, popup ================= */
+
+/* ---------- Nav badges ---------- */
+.nav__badge {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-family: var(--font-body, inherit);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0b0a18;
+  background: linear-gradient(135deg, #facc15, #fb923c);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+  animation: badge-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.nav__badge--dot {
+  min-width: 11px;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  background: var(--accent, #facc15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #facc15) 25%, transparent), 0 0 12px var(--accent, #facc15);
+  animation: badge-pulse 1.6s ease-in-out infinite;
+}
+@keyframes badge-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes badge-pulse {
+  50% {
+    transform: scale(1.3);
+    opacity: 0.75;
+  }
+}
+@media (max-width: 860px) {
+  .nav__badge {
+    position: absolute;
+    top: 2px;
+    right: 12px;
+    margin: 0;
+  }
+}
+
+/* ---------- Summary ---------- */
+.ach-summary {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 18px 22px;
+  border-radius: var(--radius, 16px);
+  background: linear-gradient(120deg, rgba(250, 204, 21, 0.1), rgba(74, 222, 128, 0.07));
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+.ach-summary__ring {
+  --p: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #12101f 78%, transparent 80%),
+    conic-gradient(#facc15 calc(var(--p) * 360deg), rgba(255, 255, 255, 0.08) 0);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.25);
+}
+.ach-summary__ring strong {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+.ach-summary__ring span {
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+.ach-summary__stats {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.ach-summary__stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ach-summary__stats dt {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+}
+.ach-summary__stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+}
+.ach-summary__gems {
+  color: var(--gem, #38bdf8);
+}
+
+/* ---------- Filters and grid ---------- */
+.ach-hide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ach-filter {
+  margin-bottom: 14px;
+}
+.ach-filter .segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.ach-empty {
+  padding: 24px;
+  text-align: center;
+}
+.ach-card {
+  --tier: #94a3b8;
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid color-mix(in srgb, var(--tier) 25%, transparent);
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.ach-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--tier) 55%, transparent);
+}
+.ach-card--done {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tier) 16%, transparent), rgba(255, 255, 255, 0.02) 70%);
+  border-color: color-mix(in srgb, var(--tier) 60%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tier) 18%, transparent);
+}
+.ach-card--secret {
+  border-style: dashed;
+}
+.ach-card__badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: var(--tier);
+  background: color-mix(in srgb, var(--tier) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tier) 40%, transparent);
+}
+.ach-card--done .ach-card__badge {
+  color: #0b0a18;
+  background: linear-gradient(135deg, var(--tier), color-mix(in srgb, var(--tier) 60%, white));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tier) 55%, transparent);
+}
+.ach-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.ach-card__body p {
+  margin: 0;
+}
+.ach-card__top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-right: 52px;
+}
+.ach-card__top h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+.ach-card__tier {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tier);
+}
+.ach-card__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cash);
+}
+.ach-card__progress {
+  font-variant-numeric: tabular-nums;
+}
+.ach-card__reward {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gem, #38bdf8);
+}
+.ach-card--done .ach-card__reward {
+  opacity: 0.6;
+}
+
+/* ---------- Unlock popup ---------- */
+.ach-popup {
+  --tier: #facc15;
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 300px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 22px 12px 14px;
+  border-radius: 18px;
+  border: 2px solid var(--tier);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  background: linear-gradient(120deg, rgba(14, 12, 28, 0.96), color-mix(in srgb, var(--tier) 20%, rgba(14, 12, 28, 0.96)));
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.5),
+    0 0 30px color-mix(in srgb, var(--tier) 45%, transparent);
+  animation: ach-in 3.6s ease forwards;
+  overflow: hidden;
+}
+.ach-popup::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.25) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: ach-shine 1.2s ease 0.35s;
+  pointer-events: none;
+}
+.ach-popup__badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #0b0a18;
+  background: radial-gradient(circle at 35% 30%, white, var(--tier) 60%);
+  box-shadow: 0 0 18px var(--tier);
+  animation: ach-badge 0.6s cubic-bezier(0.2, 1.8, 0.4, 1) 0.15s both;
+}
+.ach-popup__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ach-popup__kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tier);
+}
+.ach-popup__text strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.ach-popup__reward {
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+@keyframes ach-in {
+  0% {
+    transform: translate(-50%, -140%);
+    opacity: 0;
+  }
+  10%,
+  88% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -30%);
+    opacity: 0;
+  }
+}
+@keyframes ach-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ach-badge {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+@media (max-width: 860px) {
+  .ach-popup {
+    top: 70px;
+    min-width: 0;
+    width: calc(100vw - 24px);
+  }
+}
+
+/* ---------- Personal leaderboards (Stats) ---------- */
+.boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.board {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+}
+.board__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+}
+.board__empty {
+  margin: 6px 0;
+}
+.board__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.board__rank {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0b0a18;
+  background: var(--medal);
+}
+.board__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  font-weight: 600;
+}
+.board__value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

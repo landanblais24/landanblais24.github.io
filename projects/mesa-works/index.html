@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa Works</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="floats"></div>
+<div id="cross" hidden></div>
+
+<header id="bank">
+  <div id="money">$0</div>
+  <div id="rate"></div>
+</header>
+<section id="goal"><div id="goalText"></div><button data-act="goalskip" title="Hide this tip">Skip</button></section>
+
+<nav id="tabs">
+  <button data-act="tab:shop">Shop <kbd>B</kbd></button>
+  <button data-act="tab:inv">Inventory <kbd>I</kbd></button>
+  <button data-act="tab:up">Upgrades <kbd>U</kbd></button>
+  <button data-act="tab:bp">Blueprints <kbd>P</kbd></button>
+  <button data-act="tab:re">Rebirth <kbd>N</kbd></button>
+  <button data-act="tab:help">Help <kbd>H</kbd></button>
+</nav>
+<aside id="drawer" hidden><div id="drawerHead"><h2></h2><button data-act="close" aria-label="Close">✕</button></div><div id="drawerBody"></div></aside>
+<aside id="inspect" hidden></aside>
+
+<div id="toasts" role="status"></div>
+<footer id="dock">
+  <div id="selbar" hidden></div>
+  <div id="hint"></div>
+  <div id="row">
+    <button id="bSelect" class="mode" data-act="select">Select<kbd>X</kbd></button>
+    <div id="hotbar"></div>
+    <button id="bWalk" class="mode" data-act="walk">Walk<kbd>F</kbd></button>
+  </div>
+</footer>
+<div id="load">Loading the factory…</div>
+
+<script type="module">
+  const V = '0.170.0';
+  const from = ['https://cdn.jsdelivr.net/npm/three@' + V + '/build/three.module.min.js', 'https://unpkg.com/three@' + V + '/build/three.module.min.js'];
+  let T; for (const u of from) { try { T = await import(u); break; } catch (e) { console.warn('Could not load', u); } }
+  const load = document.getElementById('load');
+  if (!T) load.textContent = 'The 3D engine could not load. Check your internet connection, then refresh the page.';
+  else {
+    window.THREE = T;
+    try {
+      for (const f of ['data', 'sim', 'models', 'render', 'ui', 'main']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('Missing file js/' + f + '.js')); document.body.append(s); });
+      window.startGame(); load.remove();
+    } catch (e) { console.error(e); load.textContent = 'The game could not start: ' + e.message; }
+  }
+</script>
+</body>
+</html>

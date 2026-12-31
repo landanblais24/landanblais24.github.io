@@ -1,0 +1,16 @@
+{
+ "miner_iron": 0.45,
+ "miner_copper": 0.45,
+ "miner_coal": 0.45,
+ "miner_gold": 0.45,
+ "miner_crystal": 0.45,
+ "miner_titanium": 0.45,
+ "miner_uranium": 0.45,
+ "miner_void": 0.45,
+ "press": 0.47,
+ "assembler": 0.51,
+ "cutter": 0.5,
+ "enricher": 0.56,
+ "fabricator": 0.72,
+ "seller": 0.91
+}

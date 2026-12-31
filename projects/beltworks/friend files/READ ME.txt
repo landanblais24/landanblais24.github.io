@@ -1,0 +1,9 @@
+﻿How to play
+
+1. Right click the zip and choose Extract All. Keep every file in the same folder.
+2. Double-click Beltworks.exe. If Windows says it protected your PC, that is because the
+   game isn't signed. Choose More info, then Run anyway, if you trust who sent it.
+3. To join: the host opens the menu (Esc) and picks Let friends join. You pick Join a friend
+   and type the address the host sees there.
+
+Both players need the same version of the game.
