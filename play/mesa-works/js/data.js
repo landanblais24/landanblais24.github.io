@@ -9,9 +9,9 @@
   D.BONUS =    [0,  15, 30,  50,  75,  100, 150,  200,  300,  400];   // % more items
   D.SELL =     [100, 150, 225, 350, 500, 750, 1100, 1500, 2200, 3000]; // % sell price
   // Upgrade price = the machine's shop price x this (from level 1->2, 2->3, ...)
-  D.UP_COST =  [4, 10, 28, 80, 240, 700, 2200, 7500, 30000];
+  D.UP_COST =  [15, 50, 175, 650, 2500, 10000, 45000, 200000, 1e6];
   D.BONUS_COST_MULT = 1.5;
-  D.SELL_COST = [400, 2500, 15000, 90000, 600000, 5e6, 6e7, 1e9, 3e10];
+  D.SELL_COST = [1500, 12000, 90000, 700000, 6e6, 6e7, 8e8, 1.2e10, 2e11];
 
   // ---- Items ----
   const I = (name, v, color, shape) => ({ name, v, color, shape });

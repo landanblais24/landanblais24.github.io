@@ -169,8 +169,17 @@ func _run() -> void:
 	await key(KEY_ESCAPE); await drag(spot(-4, 0.6, 4), spot(-4, 0.6, 4), MOUSE_BUTTON_RIGHT); await frames(2); ok(not m.w.hotbar.has("") or m.w.hotbar.slice(0, m.w.hotbar.find("")).all(func(t): return m.w.count(t) > 0), "hotbar has only parts you own"); ok(m.w.map.size() == 13, "right click picks up")
 	# real button click on the Shop tab
 	var b: Button = m.ui.tab_btn.shop; await drag(b.get_global_rect().get_center(), b.get_global_rect().get_center()); ok(m.ui.tab == "shop", "clicking the Shop tab opens it")
-	await shot("4_shop")
+	await frames(3); await shot("4_shop")
+	for c in m.ui.SHOP:
+		var tile: Button
+		for q in m.ui.scroll.find_children("*", "Button", true, false): if q.get_meta("cat", "") == c[0]: tile = q
+		var mid := tile.get_global_rect().get_center(); await drag(mid, mid); await frames(3)
+		var inside: Array = D.PARTS.keys().filter(func(t): return D.PARTS[t].cat == c[0] and m.w.unlocked(t))
+		ok(m.ui.shop_cat == c[0] and m.ui.l_title.text == c[1] and find_button("1 for " + D.money(D.PARTS[inside[0]].cost)) != null, "the %s tile opens its page" % c[1]); await shot("4_shop_" + c[0])
+		await press("← Back"); ok(m.ui.shop_cat == "" and m.ui.tab == "shop", "Back returns to the shop's main screen")
+	m.act("cat:Transport"); await frames(3); await key(KEY_ESCAPE); ok(m.ui.shop_cat == "" and m.ui.tab == "shop", "Esc goes back to the shop's main screen first")
 	for t in ["assembler", "miner_iron", "seller"]:
+		m.act("cat:" + D.PARTS[t].cat); await frames(3)
 		var card: Control
 		for c in m.ui.scroll.find_children("*", "PanelContainer", true, false): if c.get_meta("part", "") == t: card = c
 		m.ui.scroll.ensure_control_visible(card); await frames(3)
@@ -179,7 +188,7 @@ func _run() -> void:
 	m.w.sell_level = 3; m.act("info:press"); await frames(3); ok(m.ui.sells_for("copper_wire") == D.money(14 * 2.25), "prices follow the seller level"); await shot("4_info_press"); m.w.sell_level = 1
 	await key(KEY_ESCAPE); ok(m.ui.info == "" and m.ui.tab == "shop" and not m.ui.info_box.visible, "Esc closes only that window")
 	await key(KEY_U); await frames(3); ok(m.ui.scroll.scroll_vertical == 0, "a new tab opens at the top"); await shot("5_upgrades")
-	m.w.money = 200.0; m.act("up:belt:s"); ok(m.w.lvl("belt", "s") == 2 and m.w.money == 50.0, "belt upgrade bought"); m.w.up.erase("belt"); await key(KEY_N); await shot("6_rebirth"); await key(KEY_I); await shot("7_inventory"); await key(KEY_H); await shot("8_help"); await key(KEY_H)
+	m.w.money = D.BELT_COST[0] + 50.0; m.act("up:belt:s"); ok(m.w.lvl("belt", "s") == 2 and m.w.money == 50.0, "belt upgrade bought"); m.w.up.erase("belt"); await key(KEY_N); await shot("6_rebirth"); await key(KEY_I); await shot("7_inventory"); await key(KEY_H); await shot("8_help"); await key(KEY_H)
 	# rebirth and save
 	m.w.money = 1e6; m.act("rebirth"); m.ui.show_tab("re"); m.act("rebirth"); ok(m.w.rebirths == 0, "rebirth asks first"); m.act("rebirth"); ok(m.w.rebirths == 1 and m.w.map.is_empty() and m.w.bps.size() == 1, "rebirth resets, keeps blueprint"); m.act("close")
 	await showcase()

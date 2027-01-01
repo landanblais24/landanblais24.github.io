@@ -15,6 +15,13 @@ const GREEN := Color("#86d38f")
 const RED := Color("#ff8d7a")
 const BLUE := Color("#6cc7f5")
 const TITLES = {"shop": "Shop", "inv": "Inventory", "up": "Upgrades", "bp": "Blueprints", "re": "Rebirth", "help": "How to play"}
+# The shop's main screen: category in data.gd, name on the tile, picture, small text
+const SHOP = [
+	["Machines", "Machines", "assembler", "Smelters, assemblers and sellers"],
+	["Transport", "Belts & Drops", "belt", "Belts, lifts, droppers and splitters"],
+	["Miners", "Miners & Generators", "miner_iron", "Everything that makes ore"],
+	["Building", "Building Blocks", "block", "Blocks, glass and lights"],
+]
 
 var w: World
 var act: Callable
@@ -28,6 +35,7 @@ var key_btn := {}
 var menu_box := Control.new()
 var ic := {}
 var tab := ""
+var shop_cat := "" # the shop category that is open, empty = the shop's main screen
 var ins: World.Ent = null
 var slot := -1
 var arm := false
@@ -43,6 +51,7 @@ var l_goal: Label
 var tab_btn := {}
 var drawer: Control
 var l_title: Label
+var b_back: Button
 var scroll: ScrollContainer
 var inspector: Control
 var l_status: Label
@@ -196,7 +205,7 @@ func setup(world: World, act_: Callable) -> void:
 	font.font_weight = 500
 	theme_.default_font = font
 	theme_.default_font_size = 17
-	for k in [["Button", INK3, Color("#566870"), TEXT], ["Buy", ORANGE, Color("#ff8a4c"), Color("#241208")], ["Poor", Color("#39464a"), Color("#39464a"), Color("#98a3a1")], ["Bare", Color(0, 0, 0, 0), INK3, TEXT], ["On", TEXT, TEXT, INK], ["Mode", INK, INK3, TEXT], ["ModeOn", BLUE, BLUE, Color("#0c2431")]]:
+	for k in [["Button", INK3, Color("#566870"), TEXT], ["Buy", ORANGE, Color("#ff8a4c"), Color("#241208")], ["Poor", Color("#39464a"), Color("#39464a"), Color("#98a3a1")], ["Bare", Color(0, 0, 0, 0), INK3, TEXT], ["Tile", INK2, INK3, TEXT], ["On", TEXT, TEXT, INK], ["Mode", INK, INK3, TEXT], ["ModeOn", BLUE, BLUE, Color("#0c2431")]]:
 		if k[0] != "Button": theme_.set_type_variation(k[0], "Button")
 		var r := 11 if k[0].begins_with("Mode") else 6
 		theme_.set_stylebox("normal", k[0], box(k[1], r, 12, 6))
@@ -264,6 +273,8 @@ func setup(world: World, act_: Callable) -> void:
 	var dv := col(8)
 	drawer.add_child(dv)
 	var dh := row()
+	b_back = button("← Back", "cat:")
+	dh.add_child(b_back)
 	l_title = label("", 26)
 	dh.add_child(l_title)
 	dh.add_child(spacer())
@@ -504,26 +515,59 @@ func show_keys() -> void:
 
 # ---- Drawer pages ----
 func _shop(v: Node) -> void:
+	if shop_cat == "":
+		_shop_home(v)
+		return
+	if shop_cat in ["Miners", "Machines"]: v.add_child(label("Click one to see what it makes and what it sells for.", 16, DIM, true))
+	for t in D.PARTS:
+		var p: Dictionary = D.PARTS[t]
+		if p.cat != shop_cat: continue
+		if not w.unlocked(t):
+			if p.tier <= w.rebirths + 1:
+				var k := card(v, t, p.name, D.money(p.cost))
+				k.add_child(label("Unlocks at rebirth %d" % p.tier, 16, DIM))
+				k.get_parent().get_parent().modulate = Color(1, 1, 1, 0.5)
+				_clickable(k, t)
+			continue
+		var c := card(v, t, p.name, "have %s" % D.fmt(w.count(t)))
+		_clickable(c, t)
+		c.add_child(label(p.desc, 16, DIM, true))
+		var h := row(6)
+		for n in [1, 10, 50]: h.add_child(price("%d for %s" % [n, D.money(float(p.cost) * n)], "buy:%s:%d" % [t, n], float(p.cost) * n))
+		c.add_child(h)
+
+func _shop_home(v: Node) -> void:
+	v.add_child(label("What are you looking for?", 18, DIM))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 10)
+	v.add_child(g)
+	for s in SHOP:
+		var b := button("", "cat:" + s[0], "Tile")
+		b.set_meta("cat", s[0])
+		b.custom_minimum_size.y = 226
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var inside := col(2)
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+		var p := pic(s[2], 120)
+		p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		inside.add_child(p)
+		for l in [label(s[1], 21, YELLOW, true), label(s[3], 15, DIM, true)]:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			inside.add_child(l)
+		b.add_child(inside)
+		g.add_child(b)
 	v.add_child(_check("Buy one automatically when I place my last", w.settings.autobuy, "autobuy"))
-	v.add_child(label("Click a machine to see what it makes and what it sells for.", 16, DIM, true))
-	for cat in ["Miners", "Machines", "Transport", "Building"]:
-		head(v, cat)
-		for t in D.PARTS:
-			var p: Dictionary = D.PARTS[t]
-			if p.cat != cat: continue
-			if not w.unlocked(t):
-				if p.tier <= w.rebirths + 1:
-					var k := card(v, t, p.name, D.money(p.cost))
-					k.add_child(label("Unlocks at rebirth %d" % p.tier, 16, DIM))
-					k.get_parent().get_parent().modulate = Color(1, 1, 1, 0.5)
-					_clickable(k, t)
-				continue
-			var c := card(v, t, p.name, "have %s" % D.fmt(w.count(t)))
-			_clickable(c, t)
-			c.add_child(label(p.desc, 16, DIM, true))
-			var h := row(6)
-			for n in [1, 10, 50]: h.add_child(price("%d for %s" % [n, D.money(float(p.cost) * n)], "buy:%s:%d" % [t, n], float(p.cost) * n))
-			c.add_child(h)
+
+# Opens one shop category, or the shop's main screen when it is empty
+func open_cat(c: String) -> void:
+	shop_cat = c
+	info = ""
+	_sig = ""
+	scroll.scroll_vertical = 0
+	refresh()
 
 # Lets you click anywhere on a shop card to open its window
 func _clickable(inside: Control, t: String) -> void:
@@ -748,6 +792,7 @@ func _help(v: Node) -> void:
 # ---- Keeping it all up to date ----
 func show_tab(t: String) -> void:
 	tab = "" if tab == t else t
+	shop_cat = ""
 	arm = false
 	_sig = ""
 	scroll.scroll_vertical = 0
@@ -768,7 +813,7 @@ func _swap(parent: Node, fresh: Node) -> void:
 # Panels are only rebuilt when something in them really changed
 func refresh() -> void:
 	var core := str([w.rebirths, w.up, w.sell_level, w.plate])
-	var s := str([tab, info, arm, core, w.inv, w.bps.size(), w.settings])
+	var s := str([tab, shop_cat, info, arm, core, w.inv, w.bps.size(), w.settings])
 	if s != _sig:
 		_sig = s
 		drawer.visible = tab != ""
@@ -776,6 +821,8 @@ func refresh() -> void:
 		for t in tab_btn: tab_btn[t].theme_type_variation = "On" if t == tab else "Bare"
 		if tab != "":
 			l_title.text = TITLES[tab]
+			for c in SHOP: if c[0] == shop_cat: l_title.text = c[1]
+			b_back.visible = shop_cat != ""
 			var v := col(7)
 			call("_" + tab, v)
 			var y := scroll.scroll_vertical

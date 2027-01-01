@@ -557,6 +557,7 @@ func key(ev: InputEventKey) -> void:
 		elif tool != "none": set_tool("none")
 		elif ui.ins: ui.inspect(null)
 		elif ui.info != "": act("closeinfo")
+		elif ui.shop_cat != "": ui.open_cat("")
 		elif ui.tab != "": ui.show_tab(ui.tab)
 		else: menu("pause")
 	else:
@@ -589,6 +590,7 @@ func act(a: String) -> void:
 			ui.show_tab(x)
 			if ui.tab != "" and walking: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		"close": ui.show_tab(ui.tab)
+		"cat": ui.open_cat(x)
 		"closeins": ui.inspect(null)
 		"info": ui.info = "" if ui.info == x else x
 		"closeinfo": ui.info = ""
@@ -794,7 +796,7 @@ func _goal_state(i: int) -> Array:
 		0: return ["Press 1 and click the plate to place an Iron Miner. Press %s to turn it." % prefs.label("turn"), _has("miner_iron", 1)]
 		1: return ["Press 3 and place your Seller a few squares from the miner.", _has("seller", 1)]
 		2: return ["Press 2 and drag a belt from the miner's yellow spout to the Seller.", w.run_total > 0]
-		3: return ["Open the shop (%s) and buy a Smelter. Put it between the miner and the Seller to sell ingots for 4 times as much." % prefs.label("shop"), w.stats.sold.has("iron_ingot")]
+		3: return ["Open the shop (%s), pick Machines and buy a Smelter. Put it between the miner and the Seller to sell ingots for 4 times as much." % prefs.label("shop"), w.stats.sold.has("iron_ingot")]
 		4: return ["Open Upgrades (%s) and level something up." % prefs.label("up"), w.sell_level > 1 or w.up.size() > 0]
 		5: return ["Press %s, drag over your factory, then press %s to copy it. Click to paste." % [prefs.label("select"), prefs.label("copy")], w.stats.pasted > 0]
 		6: return ["Make your base plate bigger in Upgrades (%s)." % prefs.label("up"), w.plate > 0]
